@@ -89,6 +89,7 @@ export async function loadPlateModel(
   const gltf = await loadJarModel(url, signal);
   const root = new Group();
   const shadow = createContact();
+  shadow.group.name = 'contact'; // the studio hides it for the shop's stills
   root.add(shadow.group);
   if (format === 'jar') {
     const rig = createJarRig(gltf.scene);

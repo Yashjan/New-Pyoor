@@ -31,10 +31,12 @@ export interface ShopSalt {
   formats: { jar: ShopFormatData; pouch?: ShopFormatData };
 }
 
-export const shopHref = (handle: string) => `/shop/${handle}`;
-export const stillSrc = (name: string, ext: 'avif' | 'webp') =>
-  `/images/renders/${name}-studio.${ext}`;
-
+/** A salt's page; `format: 'pouch'` opens it with the pouch chosen (?format=pouch). */
+export const shopHref = (handle: string, format?: ShopFormat) =>
+  `/shop/${handle}${format === 'pouch' ? '?format=pouch' : ''}`;
+/** The shop's own stills (tools/3d/render_shop.mjs): 1200 × 1600, transparent, no shadow. */
+export const shopStill = (key: SaltKey, format: ShopFormat, ext: 'avif' | 'webp') =>
+  `/images/renders/${key}${format === 'pouch' ? '-pouch' : ''}-shop.${ext}`;
 function formatOf(p: Product, key: SaltKey, pouch: boolean): ShopFormatData | undefined {
   const v = p.variants.find((x) => x.id.endsWith('-pouch-1kg') === pouch);
   if (!v) return undefined;

@@ -4,13 +4,15 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useCart } from '@/components/providers/CartProvider';
 import { flyToBag } from '@/components/sections/Products/flyToBag';
-import { shopHref, stillSrc, type ShopFormat, type ShopSalt } from '@/lib/commerce/shop';
+import { SHOP_RENDERS } from '@/lib/commerce/shopRenders';
+import { shopHref, shopStill, type ShopFormat, type ShopSalt } from '@/lib/commerce/shop';
 import styles from './Shop.module.css';
 
 /**
- * One salt in the shop: its studio still (jar or pouch), name, Hindi name, one line, Jar · Pouch
- * (switches the still and the price), "Add to bag" (the site's bag, the fly-to-bag arc). The
- * whole card links to the product page; the switch and the button sit above that link.
+ * One variant in the shop (a salt's jar, or its pouch): its studio still (transparent, with a
+ * soft contact shadow drawn in CSS), name, Hindi name, one line, the format ("1 kg jar"), price
+ * and "Add to bag" (that variant; the fly-to-bag arc). The whole card links to the product page
+ * with this format chosen (?format=pouch); the button sits above that link.
  */
 export function ShopCard({
   salt,
@@ -19,25 +21,21 @@ export function ShopCard({
   hidden,
 }: {
   salt: ShopSalt;
-  /** the format shown first (the shop's format filter) */
-  format?: ShopFormat;
+  format: ShopFormat;
   as?: 'h2' | 'h3';
   hidden?: boolean;
 }) {
   const { add } = useCart();
-  const [chosen, setChosen] = useState<ShopFormat | null>(null);
   const [pending, setPending] = useState(false);
-  const imgs = useRef<Partial<Record<ShopFormat, HTMLImageElement | null>>>({});
-  const fmt: ShopFormat =
-    (chosen ?? format ?? 'jar') === 'pouch' && salt.formats.pouch ? 'pouch' : 'jar';
-  const f = salt.formats[fmt]!;
-  const id = `card-${salt.handle}`;
-  const keys = (['jar', 'pouch'] as const).filter((k) => salt.formats[k]);
+  const img = useRef<HTMLImageElement>(null);
+  const f = salt.formats[format]!;
+  const r = SHOP_RENDERS[`${salt.key}${format === 'pouch' ? '-pouch' : ''}`];
+  const id = `card-${salt.handle}-${format}`;
 
   const onAdd = async () => {
     if (!f.price || pending) return;
     setPending(true);
-    flyToBag(imgs.current[fmt] ?? null);
+    flyToBag(img.current);
     try {
       await add(f.variantId, 1, `${salt.title}, ${f.size}`);
     } finally {
@@ -46,37 +44,32 @@ export function ShopCard({
   };
 
   return (
-    <li className={styles.item} hidden={hidden} data-card={salt.key}>
+    <li className={styles.item} hidden={hidden} data-card={`${salt.key}-${format}`}>
       <article className={styles.card} aria-labelledby={id}>
         <div
           className={styles.media}
-          style={{ aspectRatio: `${f.render.width} / ${f.render.height}` }}
+          data-format={format}
+          style={{ aspectRatio: `${r.width} / ${r.height}` }}
         >
-          {keys.map((k) => {
-            const r = salt.formats[k]!.render;
-            return (
-              <picture key={k} className={styles.pic} data-on={k === fmt || undefined}>
-                <source srcSet={stillSrc(r.name, 'avif')} type="image/avif" />
-                { }
-                <img
-                  ref={(el) => {
-                    imgs.current[k] = el;
-                  }}
-                  src={stillSrc(r.name, 'webp')}
-                  alt={k === fmt ? r.alt : ''}
-                  width={r.width}
-                  height={r.height}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ backgroundImage: `url(${r.blur})` }}
-                />
-              </picture>
-            );
-          })}
+          <span className={styles.shadow} aria-hidden="true" />
+          <picture className={styles.pic}>
+            <source srcSet={shopStill(salt.key, format, 'avif')} type="image/avif" />
+            <img
+              ref={img}
+              src={shopStill(salt.key, format, 'webp')}
+              alt={f.render.alt}
+              width={r.width}
+              height={r.height}
+              sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </div>
         <H id={id} className={`py-display ${styles.name}`}>
-          <Link className={styles.link} href={shopHref(salt.handle)}>
+          <Link className={styles.link} href={shopHref(salt.handle, format)}>
             <span className={styles.nameText}>{salt.title}</span>
+            <span className="sr-only">, {f.size}</span>
           </Link>
         </H>
         {salt.hindi && (
@@ -85,27 +78,10 @@ export function ShopCard({
           </p>
         )}
         <p className={styles.line}>{salt.line}</p>
-        {keys.length > 1 && (
-          <div className={styles.formats} role="radiogroup" aria-label={`Format, ${salt.title}`}>
-            {keys.map((k, i) => (
-              <span key={k}>
-                {i > 0 && <span aria-hidden="true"> · </span>}
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={k === fmt}
-                  className={styles.format}
-                  onClick={() => setChosen(k)}
-                >
-                  {k === 'jar' ? 'Jar' : 'Pouch'}
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
+        <p className={styles.size}>{f.size}</p>
         <div className={styles.buy}>
-          <p className={styles.price} aria-live="polite">
-            <span className="sr-only">{f.size}, price </span>
+          <p className={styles.price}>
+            <span className="sr-only">Price </span>
             {f.price ?? 'Price coming soon'}
           </p>
           <button

@@ -158,7 +158,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             </h2>
             <ul className={styles.others}>
               {others.map((s) => (
-                <ShopCard key={s.handle} salt={s} as="h3" />
+                <ShopCard key={s.handle} salt={s} format="jar" as="h3" />
               ))}
             </ul>
           </section>

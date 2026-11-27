@@ -6,7 +6,7 @@ import { useCart } from '@/components/providers/CartProvider';
 import { flyToBag } from '@/components/sections/Products/flyToBag';
 import type { Stage } from '@/components/sections/Products/stage';
 import { MAX_LINE_QUANTITY } from '@/lib/commerce';
-import { stillSrc, type ShopFormat, type ShopSalt } from '@/lib/commerce/shop';
+import { shopStill, type ShopFormat, type ShopSalt } from '@/lib/commerce/shop';
 import { pickQualityTier } from '@/lib/three/quality';
 import styles from './Product.module.css';
 
@@ -70,8 +70,15 @@ export function ProductView({
     return stages.current[k]!;
   };
 
+  // ?format=pouch (a pouch card in the shop): the pouch, chosen from the start
   useEffect(() => {
-    void stageFor('jar');
+    const want = new URLSearchParams(window.location.search).get('format');
+    if (want === 'pouch' && salt.formats.pouch) {
+      current.current = 'pouch';
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is read after hydration
+      setFmt('pouch');
+    }
+    void stageFor(current.current);
     return () => {
       ctrl.current?.abort();
       made.current.forEach((s) => s.dispose());
@@ -98,6 +105,10 @@ export function ProductView({
     current.current = k;
     setFmt(k);
     setQty(1);
+    const u = new URL(window.location.href);
+    if (k === 'pouch') u.searchParams.set('format', 'pouch');
+    else u.searchParams.delete('format');
+    window.history.replaceState(window.history.state, '', u);
     const [a, b] = await Promise.all([stageFor(prev), stageFor(k)]);
     if (current.current !== k) return;
     a?.setActive(false);
@@ -144,20 +155,25 @@ export function ProductView({
                 data-on={k === fmt || undefined}
                 aria-hidden={k !== fmt}
               >
+                <span
+                  className={styles.posterShadow}
+                  data-format={k}
+                  aria-hidden="true"
+                  style={{ opacity: shown[k] ? 0 : 1 }}
+                />
                 <picture className={styles.poster} style={{ opacity: shown[k] ? 0 : 1 }}>
-                  <source srcSet={stillSrc(r.name, 'avif')} type="image/avif" />
-                  { }
+                  <source srcSet={shopStill(salt.key, k, 'avif')} type="image/avif" />
+                  {}
                   <img
                     ref={(el) => {
                       posters.current[k] = el;
                     }}
-                    src={stillSrc(r.name, 'webp')}
+                    src={shopStill(salt.key, k, 'webp')}
                     alt={k === fmt && !shown[k] ? r.alt : ''}
                     width={r.width}
                     height={r.height}
                     fetchPriority={k === 'jar' ? 'high' : undefined}
                     loading={k === 'jar' ? 'eager' : 'lazy'}
-                    style={{ backgroundImage: `url(${r.blur})` }}
                   />
                 </picture>
                 {models[k] && (

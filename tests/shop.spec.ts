@@ -13,12 +13,34 @@ test.describe('shop', () => {
     });
   });
 
-  test('/shop loads with the three salts and the promise row', async ({ page }) => {
+  test('/shop loads: six cards, jars then pouches, three to a row', async ({ page }) => {
     await page.goto('/shop');
     await expect(page.getByRole('heading', { level: 1, name: 'The Salts.' })).toBeVisible();
-    await expect(page.locator('[data-card]:visible')).toHaveCount(3);
-    for (const name of ['Herbal Black Salt', 'Natural Lake Salt', 'Pink Rock Salt'])
-      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+    const cards = page.locator('[data-card]:visible');
+    await expect(cards).toHaveCount(6);
+    expect(await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-card')))).toEqual([
+      'black-jar',
+      'lake-jar',
+      'pink-jar',
+      'black-pouch',
+      'lake-pouch',
+      'pink-pouch',
+    ]);
+    // one variant per card: no Jar · Pouch switch; its format label and price
+    await expect(page.locator('[data-card] [role="radio"]')).toHaveCount(0);
+    await expect(page.locator('[data-card="lake-jar"]')).toContainText('1 kg jar');
+    await expect(page.locator('[data-card="lake-jar"]')).toContainText('₹199');
+    await expect(page.locator('[data-card="lake-pouch"]')).toContainText('1 kg pouch');
+    await expect(page.locator('[data-card="lake-pouch"]')).toContainText('₹149');
+    // desktop: the jars on one row, the pouches on the next; phones: one column, same order
+    const tops = await cards.evaluateAll((els) =>
+      els.map((e) => Math.round(e.getBoundingClientRect().top)),
+    );
+    if ((page.viewportSize()?.width ?? 0) >= 1024) {
+      expect(new Set(tops.slice(0, 3)).size).toBe(1);
+      expect(new Set(tops.slice(3)).size).toBe(1);
+      expect(tops[3]!).toBeGreaterThan(tops[0]!);
+    } else expect([...tops].sort((a, b) => a - b)).toEqual(tops);
     await expect(page.getByRole('link', { name: /Cook with them/ })).toHaveAttribute(
       'href',
       '/recipes',
@@ -27,51 +49,55 @@ test.describe('shop', () => {
   });
 
   test('filters: from the URL, and chips update it without a reload', async ({ page }) => {
+    const chip = (name: string) => page.locator('nav').getByRole('button', { name, exact: true });
+    const shown = () =>
+      page
+        .locator('[data-card]:visible')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
     await page.goto('/shop?salt=pink');
-    await expect(page.locator('[data-card]:visible')).toHaveCount(1);
-    await expect(page.locator('[data-card="pink"]')).toBeVisible();
-    await expect(
-      page.locator('nav').getByRole('button', { name: 'Pink Rock Salt', exact: true }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(shown).toEqual(['pink-jar', 'pink-pouch']);
+    await expect(chip('Pink Rock Salt')).toHaveAttribute('aria-pressed', 'true');
 
     await page.evaluate(() => ((window as unknown as { __mark: number }).__mark = 1));
-    await page
-      .locator('nav')
-      .getByRole('button', { name: 'Herbal Black Salt', exact: true })
-      .click();
+    await chip('Herbal Black Salt').click();
     await expect(page).toHaveURL(/\?salt=black$/);
-    await expect(page.locator('[data-card]:visible')).toHaveCount(1);
-    await page.locator('nav').getByRole('button', { name: 'Pouches', exact: true }).click();
+    await expect.poll(shown).toEqual(['black-jar', 'black-pouch']);
+    await chip('Pouches').click();
     await expect(page).toHaveURL(/salt=black&format=pouch/);
-    // the card shows its pouch under the format filter
-    const card = page.locator('[data-card="black"]');
-    await expect(card.getByRole('radio', { name: 'Pouch' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    await expect(card.getByText('₹149')).toBeVisible();
-    await page.locator('nav').getByRole('button', { name: 'All', exact: true }).click();
+    await expect.poll(shown).toEqual(['black-pouch']);
+    await chip('Herbal Black Salt').click(); // off again: every pouch
+    await expect.poll(shown).toEqual(['black-pouch', 'lake-pouch', 'pink-pouch']);
+    await chip('Jars').click();
+    await expect(page).toHaveURL(/\?format=jar$/);
+    await expect.poll(shown).toEqual(['black-jar', 'lake-jar', 'pink-jar']);
+    await chip('All').click();
     await expect(page).toHaveURL(/\/shop$/);
-    await expect(page.locator('[data-card]:visible')).toHaveCount(3);
+    await expect(page.locator('[data-card]:visible')).toHaveCount(6);
     // no reload happened
     expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
     await page.goBack();
-    await expect(page).toHaveURL(/format=pouch/);
+    await expect(page).toHaveURL(/format=jar/);
   });
 
-  test('Add to bag from a card; Jar · Pouch switches the price', async ({ page }) => {
+  test('Add to bag from a card adds that variant; the card opens its format', async ({ page }) => {
     await page.goto('/shop');
-    const card = page.locator('[data-card="lake"]');
-    await expect(card.getByText('₹199')).toBeVisible();
-    await card.getByRole('radio', { name: 'Pouch' }).click();
-    await expect(card.getByText('₹149')).toBeVisible();
+    const card = page.locator('[data-card="lake-pouch"]');
     await card.getByRole('button', { name: /Add to bag/ }).click();
     await expect(page.locator('[data-bag-target]')).toContainText('1');
-    // the name links to the product page
-    await expect(card.getByRole('link', { name: 'Natural Lake Salt' })).toHaveAttribute(
+    const lines = await page.evaluate(() => JSON.stringify(Object.values(localStorage)));
+    expect(lines).toContain('natural-lake-salt-pouch-1kg');
+    await expect(page.locator('[data-card="lake-jar"] a')).toHaveAttribute(
       'href',
       '/shop/natural-lake-salt',
     );
+    await card.getByRole('link').click();
+    await expect(page).toHaveURL(/\/shop\/natural-lake-salt\?format=pouch$/);
+    await expect(page.getByRole('radio', { name: /Pouch/ }).first()).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(page.locator('[data-price]')).toContainText('₹149');
+    await expect(page.locator('[data-price]')).toContainText('1 kg pouch');
   });
 
   test('product page: details, Jar/Pouch, add, JSON-LD and breadcrumbs', async ({ page }) => {

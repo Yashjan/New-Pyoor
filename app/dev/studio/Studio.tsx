@@ -18,6 +18,8 @@ interface Shot {
   width: number;
   height: number;
   yaw: number;
+  /** false: no contact shadow (the shop's stills draw their own in CSS) */
+  shadow?: boolean;
 }
 
 declare global {
@@ -50,7 +52,7 @@ export function Studio() {
       return models.get(file)!;
     };
 
-    window.__studio = async ({ items, width, height, yaw }) => {
+    window.__studio = async ({ items, width, height, yaw, shadow = true }) => {
       renderer.setPixelRatio(1);
       renderer.setSize(width, height, false);
       const all = await Promise.all(items.map((i) => model(i.format, i.file)));
@@ -63,6 +65,8 @@ export function Studio() {
           0,
           items[i]!.open,
         );
+        const contact = m.root.getObjectByName('contact');
+        if (contact) contact.visible = shadow;
         studio.scene.add(m.root);
       });
       const open = items.some((i) => i.open);

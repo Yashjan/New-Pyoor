@@ -600,3 +600,27 @@
   text-decoration-color: var(--gold-500);
   text-underline-offset: 6px;
 }
+
+/* the crisp stills have no baked shadow: a soft contact shadow under the poster's jar or pouch
+   (the base at 89.4% of the frame, the pouch's at 87.5%); it fades with the poster */
+.posterShadow {
+  position: absolute;
+  left: 50%;
+  top: 89.4%;
+  width: 58%;
+  height: 4%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(70, 58, 44, 0.38),
+    rgba(70, 58, 44, 0.16) 55%,
+    transparent
+  );
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.posterShadow[data-format='pouch'] {
+  top: 87.5%;
+  width: 62%;
+}

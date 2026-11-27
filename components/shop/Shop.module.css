@@ -121,33 +121,57 @@
 .media {
   position: relative;
   margin-bottom: 1.25rem;
-  background: var(--ivory-100);
   perspective: 900px;
 }
 
 .pic {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition:
-    opacity var(--duration-base) ease,
-    transform 0.7s var(--ease-settle);
-}
-
-.pic[data-on] {
-  opacity: 1;
+  z-index: 1;
+  transition: transform 0.7s var(--ease-settle);
 }
 
 .pic img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background-size: cover;
+}
+
+/* a soft contact shadow, only under the jar or pouch (the stills have none baked in): the
+   jar's base stands at 89.4% of the frame, the pouch's at 87.5% (measured from the stills) */
+.shadow {
+  position: absolute;
+  left: 50%;
+  top: 89.4%;
+  width: 58%;
+  height: 4%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(70, 58, 44, 0.38),
+    rgba(70, 58, 44, 0.16) 55%,
+    transparent
+  );
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.7s var(--ease-settle),
+    opacity 0.7s var(--ease-settle);
+}
+
+.media[data-format='pouch'] .shadow {
+  top: 87.5%;
+  width: 62%;
 }
 
 @media (hover: hover) {
-  .card:hover .pic[data-on] {
+  .card:hover .pic {
     transform: rotateY(-9deg) translateY(-4px);
+  }
+
+  .card:hover .shadow {
+    transform: translate(-50%, -50%) scaleX(0.94);
+    opacity: 0.85;
   }
 }
 
@@ -205,36 +229,11 @@
   color: var(--text);
 }
 
-.formats {
-  position: relative;
-  z-index: 1;
-  align-self: flex-start;
-  margin-top: 0.75rem;
+.size {
+  margin: 0.5rem 0 0;
   font-family: var(--font-sans);
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
-.format {
-  min-height: 2.25rem;
-  padding: 0 0.125rem;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.format[aria-checked='true'] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--gold-500);
-  text-underline-offset: 6px;
-}
-
-.format:focus-visible {
-  outline: 2px solid var(--gold-500);
-  outline-offset: 2px;
+  font-size: 0.8125rem;
+  color: var(--slate-500);
 }
 
 .buy {

@@ -6,6 +6,7 @@ import { calmQueue } from '@/lib/three/calm';
 import { useCart } from '@/components/providers/CartProvider';
 import { MAX_LINE_QUANTITY } from '@/lib/commerce';
 import { pickQualityTier } from '@/lib/three/quality';
+import { SHOP_RENDERS } from '@/lib/commerce/shopRenders';
 import { flyToBag } from './flyToBag';
 import type { Format } from './plateScene';
 import type { Stage } from './stage';
@@ -219,7 +220,10 @@ export function ProductPlate(p: PlateProps) {
       >
         {formats.map((k) => {
           const spec = p.formats[k]!;
-          const src = (ext: string) => `/images/renders/${spec.render.name}-studio.${ext}`;
+          // the crisp shop stills (tools/3d/render_shop.mjs), where there is one (not the pair)
+          const crisp = spec.render.name in SHOP_RENDERS;
+          const src = (ext: string) =>
+            `/images/renders/${spec.render.name}-${crisp ? 'shop' : 'studio'}.${ext}`;
           return (
             <div
               key={k}
@@ -237,6 +241,9 @@ export function ProductPlate(p: PlateProps) {
                   opacity: shown[k] ? 0 : 1,
                 }}
               >
+                {crisp && (
+                  <span className={styles.posterShadow} data-format={k} aria-hidden="true" />
+                )}
                 <picture>
                   <source srcSet={src('avif')} type="image/avif" />
                   <img

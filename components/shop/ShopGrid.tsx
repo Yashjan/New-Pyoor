@@ -36,9 +36,9 @@ function toUrl(f: Filter) {
   return `${window.location.pathname}${s ? `?${s}` : ''}`;
 }
 
-/** Whether a salt shows under a filter: its salt, and the format in stock. */
-const shows = (s: ShopSalt, f: Filter) =>
-  (!f.salt || s.key === f.salt) && (!f.format || !!s.formats[f.format]?.price);
+/** Whether a variant card shows under a filter: its salt, its format, and in stock. */
+const shows = (s: ShopSalt, k: ShopFormat, f: Filter) =>
+  (!f.salt || s.key === f.salt) && (!f.format || k === f.format) && !!s.formats[k];
 
 /**
  * The chips and the grid. The filter lives in the URL (?salt=black|lake|pink&format=jar|pouch),
@@ -68,7 +68,11 @@ export function ShopGrid({ salts }: { salts: ShopSalt[] }) {
     set
       ? (set.salt != null && f.salt === set.salt) || (set.format != null && f.format === set.format)
       : !f.salt && !f.format;
-  const visible = salts.filter((s) => shows(s, f));
+  // the six cards: every jar first, then every pouch, in the salts' order
+  const cards = (['jar', 'pouch'] as const).flatMap((k) =>
+    salts.filter((s) => s.formats[k]).map((s) => ({ s, k })),
+  );
+  const visible = cards.filter(({ s, k }) => shows(s, k, f));
 
   return (
     <>
@@ -86,8 +90,8 @@ export function ShopGrid({ salts }: { salts: ShopSalt[] }) {
         ))}
       </nav>
       <ul className={styles.grid} aria-live="polite">
-        {salts.map((s) => (
-          <ShopCard key={s.handle} salt={s} format={f.format ?? undefined} hidden={!shows(s, f)} />
+        {cards.map(({ s, k }) => (
+          <ShopCard key={`${s.handle}-${k}`} salt={s} format={k} hidden={!shows(s, k, f)} />
         ))}
       </ul>
       {visible.length === 0 && (
