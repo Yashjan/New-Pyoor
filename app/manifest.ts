@@ -13,6 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#f5f1e8',
     theme_color: '#f5f1e8',
     icons: [
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
       {
         src: '/icons/icon-maskable-512.png',
@@ -20,7 +21,6 @@ export default function manifest(): MetadataRoute.Manifest {
         type: 'image/png',
         purpose: 'maskable',
       },
-      { src: '/icon.png', sizes: '192x192', type: 'image/png' },
     ],
   };
 }

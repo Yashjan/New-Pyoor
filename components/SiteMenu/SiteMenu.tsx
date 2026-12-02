@@ -23,6 +23,7 @@ import styles from './SiteMenu.module.css';
 
 /** Each link's engraving and its time of day (the wash and the sun follow it). */
 const LINKS = [
+  { href: '/', label: 'Home', plate: 'jar', light: 'default' },
   { href: '/shop', label: 'Shop', plate: 'jar', light: 'dusk' },
   { href: '/our-roots', label: 'Our roots', plate: 'roots', light: 'dawn' },
   { href: '/the-journey', label: 'The journey', plate: 'harvest', light: 'midday' },
@@ -129,7 +130,9 @@ export const SiteMenu = forwardRef<SiteMenuHandle, Props>(function SiteMenu(
       setTapped(i);
     }
     const leave = () => {
-      if (url.pathname === window.location.pathname && url.hash) {
+      const same = url.pathname === window.location.pathname;
+      if (same && !url.hash && url.pathname === '/') url.hash = '#top';
+      if (same && url.hash) {
         // same page: back where we were, then the anchor (through Lenis)
         ctl.current?.after(() => {
           if (scrollToHash(url.hash)) history.replaceState(null, '', url.hash);

@@ -48,7 +48,7 @@ export const SHOW_POUCH_BACK = false;
  * shows only the label's front panel (public/textures/label-<handle>-front.webp). The reader's
  * text panel is unchanged.
  */
-export const SHOW_FULL_LABEL: boolean = false;
+export const SHOW_FULL_LABEL: boolean = true;
 
 /**
  * Pink Rock Salt: listed only while true (products, menu, bag, sitemap, structured data,

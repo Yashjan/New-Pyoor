@@ -44,7 +44,7 @@ export function Footer() {
       <div className={styles.inner}>
         <div className={styles.grid}>
           <div className={styles.brand}>
-            <Link href="/#top" className={styles.logo} aria-label="Pyoor home">
+            <Link href="/" className={styles.logo} aria-label="Pyoor home">
               <Image
                 src={'/brand/pyoor-logo.png'}
                 alt=""

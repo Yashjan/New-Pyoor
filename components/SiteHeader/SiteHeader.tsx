@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/providers/CartProvider';
 import { SiteMenu, type SiteMenuHandle } from '@/components/SiteMenu/SiteMenu';
@@ -16,6 +17,7 @@ import styles from './SiteHeader.module.css';
  * In-page links (/#…) are handed to Lenis by SmoothScroll.
  */
 export function SiteHeader() {
+  const router = useRouter();
   const { cart, openCart, added } = useCart();
   const count = cart?.totalQuantity ?? 0;
   // Bump the bag pill whenever something is added (a new key restarts the animation).
@@ -85,13 +87,17 @@ export function SiteHeader() {
         </button>
         <Link
           className={styles.logo}
-          href="/#top"
+          href="/"
           aria-label="Pyoor home"
           data-header-logo
           onClick={(e) => {
-            if (!open) return;
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const home = window.location.pathname === '/';
+            if (!open && !home) return;
             e.preventDefault();
-            menu.current?.closeThen(() => scrollToHash('#top'));
+            const go = () => (home ? scrollToHash('#top') : router.push('/'));
+            if (open) menu.current?.closeThen(go);
+            else go();
           }}
         >
           <Image
