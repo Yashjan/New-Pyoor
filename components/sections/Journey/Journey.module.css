@@ -309,7 +309,9 @@
 
 /* step 2: what lies under the panorama stays out of sight until the hand-over */
 :global([data-hero][data-step] [data-copy-in]),
-:global([data-hero][data-step] [data-rail]) {
+:global([data-hero][data-step] [data-rail]),
+:global([data-hero][data-step] [data-label-cta]),
+:global([data-hero][data-step] [data-turn-hint]) {
   opacity: var(--step-copy, 0) !important;
 }
 

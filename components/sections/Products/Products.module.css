@@ -292,6 +292,13 @@
   color: var(--slate-500);
 }
 
+/* side by side: two lines kept for every plate's line, so the prices and buttons align */
+@media (min-width: 861px) {
+  .plates .line {
+    min-height: calc(2 * 1.55em);
+  }
+}
+
 .price {
   margin: 6px 0 4px;
   font-family: var(--font-sans);

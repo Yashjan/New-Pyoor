@@ -203,6 +203,9 @@
 
 :global(html.motion) .art svg :global([data-soot]) {
   opacity: 0;
+  /* the clay chars warm (burnt umber, multiplied into the lines), never a flat grey disc */
+  fill: #7a4a2a;
+  mix-blend-mode: multiply;
 }
 
 /* portrait screens: the frames' portrait crops (4:5), the frame ≈55svh */

@@ -38,6 +38,44 @@
   gap: 22px;
 }
 
+/* "Shop", beside the bag (desktop): the Menu button's type, a gold hairline on hover and here */
+.shopLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 4px;
+  color: var(--ink);
+  font: 600 13px/1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.shopLink::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 12px;
+  height: 1px;
+  background: var(--gold-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-settle);
+}
+
+.shopLink:hover::after,
+.shopLink:focus-visible::after,
+.shopLink[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.shopLink:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
 .bag {
   display: inline-flex;
   align-items: center;
@@ -165,5 +203,9 @@
 
   .logo img {
     height: 34px;
+  }
+
+  .shopLink {
+    display: none;
   }
 }

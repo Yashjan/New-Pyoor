@@ -1,5 +1,5 @@
 // The scene 05 jar, projected from the 3D model with the hero's own camera at the first frame
-// of the jar sequence (components/hero/scene/camera.ts K[0], layout.ts, jar.ts), so the
+// of the jar sequence (lib/motion/heroCamera.ts K[0], components/hero/scene/layout.ts, jar.ts), so the
 // engraving's lines sit on the 3D jar's outline when one hands over to the other.
 //
 // The jar is a solid of revolution (tools/3d/build_jar.py): its outline is read from the

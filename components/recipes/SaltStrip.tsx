@@ -37,15 +37,17 @@ function SaltRow({ salt }: { salt: StripSalt }) {
   };
   return (
     <li className={styles.salt} data-salt={salt.handle}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className={styles.saltImg}
-        src={salt.image.url}
-        alt={salt.image.alt}
-        width={96}
-        height={96}
-        loading="lazy"
-      />
+      <span className={styles.saltPic}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className={styles.saltImg}
+          src={salt.image.url}
+          alt={salt.image.alt}
+          width={1200}
+          height={1600}
+          loading="lazy"
+        />
+      </span>
       <div className={styles.saltBody}>
         <h3 className={styles.saltName}>
           <Link href={`/shop/${salt.handle}`}>{salt.title}</Link>

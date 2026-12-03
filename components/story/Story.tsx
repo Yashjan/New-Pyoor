@@ -90,7 +90,7 @@ export function StoryNav({ marks }: { marks: Mark[] }) {
 
 /** "Shop the salt": the two salts' rows (still image, Jar · Pouch, price, Add to bag). */
 export async function ShopStrip() {
-  const salts = await stripSalts(['herbal-black-salt', 'natural-lake-salt'], { stills: true });
+  const salts = await stripSalts(['herbal-black-salt', 'natural-lake-salt']);
   return (
     <section className={styles.shop} aria-labelledby="shop-title" data-shop-strip>
       <div className={styles.shopHead}>

@@ -95,8 +95,9 @@
   border-top: 1px solid color-mix(in srgb, var(--gold-500) 40%, transparent);
 }
 
-.partTitle {
-  margin: 0 0 1.25rem;
+/* (.part: above the global .py-display's margin: 0, which loads after this sheet) */
+.part > .partTitle {
+  margin: 0 0 1.5rem;
   font-size: 2rem;
   color: var(--ink);
 }
@@ -124,12 +125,35 @@
   cursor: pointer;
 }
 
+/* a hairline gold box; ticked: filled gold with an ivory check */
 .check input {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
   margin: 0.1875rem 0 0;
-  accent-color: var(--gold-500);
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--gold-500) 75%, transparent);
+  border-radius: 3px;
+  background: transparent center / 78% no-repeat;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.check input:checked {
+  border-color: var(--gold-500);
+  background-color: var(--gold-500);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l2.9 2.9 6-6.6' fill='none' stroke='%23f5f1e8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.check:hover input:not(:checked) {
+  border-color: var(--gold-500);
+}
+
+.check input:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
 }
 
 .check input:checked + span {
@@ -177,11 +201,23 @@
   border-top: 1px solid color-mix(in srgb, var(--gold-500) 25%, transparent);
 }
 
+/* the still on an ivory tile, zoomed to the jar (the stills carry ~35% clear margin) */
+.saltPic {
+  flex: none;
+  display: block;
+  width: 5.5rem;
+  height: 6.875rem;
+  overflow: hidden;
+  background: var(--ivory-200);
+}
+
 .saltImg {
-  width: 4.5rem;
-  height: 4.5rem;
-  object-fit: cover;
-  border-radius: 2px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.38);
+  transform-origin: 50% 57%;
 }
 
 .saltBody {

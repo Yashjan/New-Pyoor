@@ -95,13 +95,47 @@
 
 .body details {
   border-bottom: 1px solid color-mix(in srgb, var(--gold-500) 25%, transparent);
-  padding: 0.875rem 0;
+  padding: 0;
 }
 
+/* the question: a full-width row with a thin gold plus that turns to a minus when open */
 .body summary {
+  position: relative;
+  display: block;
+  padding: 1.125rem 2.5rem 1.125rem 0;
+  list-style: none;
   cursor: pointer;
   font-weight: 500;
   color: var(--ink);
+  transition: color var(--duration-fast) ease;
+}
+
+.body summary::-webkit-details-marker {
+  display: none;
+}
+
+.body summary::before,
+.body summary::after {
+  content: '';
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  width: 0.875rem;
+  height: 1px;
+  background: var(--gold-500);
+  transition: transform 0.35s var(--ease-settle);
+}
+
+.body summary::after {
+  transform: rotate(90deg);
+}
+
+.body details[open] > summary::after {
+  transform: rotate(0deg);
+}
+
+.body summary:hover {
+  color: var(--gold-700);
 }
 
 .body summary:focus-visible {
@@ -110,5 +144,6 @@
 }
 
 .body details p {
-  margin: 0.75rem 0 0;
+  margin: 0 0 1.25rem;
+  max-width: 60ch;
 }

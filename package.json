@@ -24,7 +24,8 @@
     "db:seed:gen": "esbuild server/gen-seed.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.wrangler/gen-seed.mjs && node .wrangler/gen-seed.mjs",
     "db:local": "npm run db:seed:gen && wrangler d1 migrations apply pyoor --local && wrangler d1 execute pyoor --local --file=db/seed.sql",
     "dev:cf": "next build && HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up --build cf",
-    "dev:cf:down": "docker compose down"
+    "dev:cf:down": "docker compose down",
+    "zip": "rm -f ../pyoor.zip && git ls-files -co --exclude-standard | zip -q -9 ../pyoor.zip -@ && ls -lh ../pyoor.zip"
   },
   "dependencies": {
     "gsap": "3.15.1",

@@ -65,7 +65,6 @@ public/
   images/renders/        transparent jar renders from the 3D models (poster, product features)
   images/textures/       crystals.jpg (navy crystals section; the handoff's concept.html uses it too)
 docs/design-handoff/     the approved design: HANDOFF.md, design-system/, hero-reference/
-docs/images/             review screenshots (hero stages, compression before/after)
 tools/3d/                3D asset pipeline (not shipped)
 ```
 
@@ -160,8 +159,8 @@ Phases, on a typical first visit (about 3.8 s from when the story starts):
   A CSS failsafe removes the overlay after 6 s if its JS never runs. If 2D canvas fails, the
   reduced version plays.
 
-Recordings and the FPS report are in [`docs/video/loader/`](docs/video/loader/). The approved
-stills are in [`docs/images/loader/`](docs/images/loader/): v1, v2 and v3.
+The FPS report is in [`docs/video/loader/FPS.md`](docs/video/loader/FPS.md). The recordings and
+review stills were removed to keep the project small; they are in git history.
 
 ## Motion and reduced motion
 
@@ -207,13 +206,8 @@ Decisions:
   gltf-transform to match, so the world-space thickness is unchanged.
 - Decoding requires `MeshoptDecoder` (`three/examples/jsm/libs/meshopt_decoder.module.js`) on the GLTFLoader.
 
-Hero stage screenshots: [`docs/images/hero-stages-desktop.jpg`](docs/images/hero-stages-desktop.jpg),
-[`docs/images/hero-stages-mobile.jpg`](docs/images/hero-stages-mobile.jpg) (before the screw thread).
-Screw thread and photo-matched grains, before vs after:
-[`docs/images/hero-thread-comparison.jpg`](docs/images/hero-thread-comparison.jpg); single frames in
-`docs/images/hero-stages/thread-*.jpg`.
-
-Before/after render (three.js, same lighting): [`docs/images/model-compression-before-after.jpg`](docs/images/model-compression-before-after.jpg).
+The hero stage screenshots and the model compression before/after renders were removed to keep the
+project small; they are in git history (`docs/images/`).
 
 ### Rebuild the source models (only when labels or textures change)
 

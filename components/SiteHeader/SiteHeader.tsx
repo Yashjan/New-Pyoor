@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/providers/CartProvider';
 import { SiteMenu, type SiteMenuHandle } from '@/components/SiteMenu/SiteMenu';
@@ -18,6 +18,7 @@ import styles from './SiteHeader.module.css';
  */
 export function SiteHeader() {
   const router = useRouter();
+  const inShop = usePathname()?.startsWith('/shop') ?? false;
   const { cart, openCart, added } = useCart();
   const count = cart?.totalQuantity ?? 0;
   // Bump the bag pill whenever something is added (a new key restarts the animation).
@@ -110,6 +111,20 @@ export function SiteHeader() {
           />
         </Link>
         <div className={styles.end}>
+          {/* desktop: the shop one click away from anywhere, the story's long scroll included */}
+          <Link
+            className={styles.shopLink}
+            href="/shop"
+            prefetch={false}
+            aria-current={inShop ? 'page' : undefined}
+            onClick={(e) => {
+              if (!open || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              menu.current?.closeThen(() => router.push('/shop'));
+            }}
+          >
+            Shop
+          </Link>
           <button
             type="button"
             key={bump}

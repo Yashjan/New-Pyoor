@@ -175,8 +175,8 @@ function mountPanorama(root: HTMLDivElement | null): (() => void) | undefined {
   /** The 3D jar's anchors on screen (root px) at the first frame of the jar sequence. */
   let target = { base: [0, 0], top: [0, 0], layerTop: 0, layerH: 1 };
   /**
-   * The hero camera at p = 0 (components/hero/scene/camera.ts, layout.ts, jar.ts), projected
-   * here without three.js: the same fov, position and target as the scene uses.
+   * The hero camera at p = 0 (lib/motion/heroCamera.ts, components/hero/scene/layout.ts, jar.ts),
+   * projected here without three.js: the same fov, position and target as the scene uses.
    */
   const measureJar = () => {
     if (!canvas || !jarLayer) return;

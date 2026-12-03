@@ -35,7 +35,7 @@ const FRAMES: [number, number][] = [
   [0.5, 0.6],
   [0.74, 0.86],
 ];
-const TEXT_AT = [0.06, 0.22, 0.36, 0.5, 0.74, 1.01];
+const TEXT_AT = [0.06, 0.22, 0.36, 0.5, 0.74];
 
 export function FireMotion() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -132,12 +132,13 @@ export function FireMotion() {
         f.style.opacity = vis.toFixed(3);
         f.style.visibility = vis > 0 ? '' : 'hidden';
         svgs[i]?.style.setProperty('--u', u.toFixed(4));
+        // the words hand over in turn, never both at once: this one is gone (rising) by the
+        // next one's mark, and the next fades in (rising into place) just after it
         const t = texts[i]!;
-        const tv =
-          smooth(TEXT_AT[i]!, TEXT_AT[i]! + 0.03, q) *
-          (1 - smooth(TEXT_AT[i + 1]!, TEXT_AT[i + 1]! + 0.03, q));
-        t.style.opacity = tv.toFixed(3);
-        t.style.transform = `translateY(${(8 * (1 - smooth(TEXT_AT[i]!, TEXT_AT[i]! + 0.03, q))).toFixed(1)}px)`;
+        const tin = smooth(TEXT_AT[i]!, TEXT_AT[i]! + 0.025, q);
+        const tout = i < 4 ? smooth(TEXT_AT[i + 1]! - 0.02, TEXT_AT[i + 1]!, q) : 0;
+        t.style.opacity = (tin * (1 - tout)).toFixed(3);
+        t.style.transform = `translateY(${(8 * (1 - tin) - 8 * tout).toFixed(1)}px)`;
       }
       // frame 1 is there from the start (it draws as you arrive)
       // the hours of fire
@@ -156,7 +157,7 @@ export function FireMotion() {
       flameBox?.style.setProperty('transform', `scaleY(${(0.6 + 0.55 * grow).toFixed(3)})`);
       const ns = Math.round(18 * (hrs < 18 ? smooth(2, 18, hrs) : 1 - 0.7 * smooth(18, 32, hrs)));
       sparks.forEach((c, i) => c.style.setProperty('visibility', i < ns ? 'visible' : 'hidden'));
-      soot?.style.setProperty('opacity', (0.42 * smooth(4, 32, hrs)).toFixed(3));
+      soot?.style.setProperty('opacity', (0.34 * smooth(4, 32, hrs)).toFixed(3));
       // a slow push-in on the bhatti through the burn (frames 3–4)
       const push = `scale(${(1 + 0.12 * smooth(0.36, 0.74, q)).toFixed(4)})`;
       frames[2]!.style.transform = push;

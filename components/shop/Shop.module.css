@@ -164,6 +164,13 @@
   width: 62%;
 }
 
+/* the pink pouch's still stands 9% taller than the other two (1177 vs 1079 px, the same base):
+   matched in the grid, from its base */
+.item[data-card='pink-pouch'] .pic img {
+  transform: scale(0.917);
+  transform-origin: 50% 87.7%;
+}
+
 @media (hover: hover) {
   .card:hover .pic {
     transform: rotateY(-9deg) translateY(-4px);

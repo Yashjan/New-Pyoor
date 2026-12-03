@@ -546,6 +546,22 @@
   max-width: 34ch;
 }
 
+/* step 3 sits over the crystals' macro: a soft ivory mist behind its words keeps them legible */
+:global(html.motion) .b3::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -48% -26% -48% -38%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ivory-100) 95%, transparent),
+    color-mix(in srgb, var(--ivory-100) 90%, transparent) 50%,
+    color-mix(in srgb, var(--ivory-100) 55%, transparent) 78%,
+    transparent
+  );
+  pointer-events: none;
+}
+
 /* shot 4b: beside the mound (--invite-x/y, HomeMotion) */
 :global(html.motion) .invite {
   position: absolute;
@@ -663,6 +679,16 @@
 
   :global(html.motion) .b2 {
     top: auto;
+  }
+
+  /* phones: the mist rises from the bottom edge, under the whole text zone */
+  :global(html.motion) .b3::before {
+    inset: -40% calc(-1 * var(--gutter)) calc(-28px - env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ivory-100) 94%, transparent) 55%,
+      transparent
+    );
   }
 
   :global(html.motion) .cap {

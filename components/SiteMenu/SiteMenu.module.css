@@ -66,7 +66,8 @@
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  /* the links' row grows past the screen (and the sheet scrolls) rather than overlap the band */
+  grid-template-rows: minmax(max-content, 1fr) auto;
   column-gap: clamp(32px, 5vw, 80px);
   padding: calc(var(--header-height) + 12px) var(--gutter) 0;
   overflow-x: hidden;
@@ -81,8 +82,8 @@
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(24px, 4vh, 44px);
+  justify-content: safe center;
+  gap: clamp(20px, 3.5vh, 44px);
   min-width: 0;
   padding: 12px 0 24px;
 }
@@ -123,7 +124,8 @@
   position: relative;
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 7vw, 6rem);
+  /* five links: sized by the screen's height too, so they fit on a laptop */
+  font-size: clamp(2.25rem, min(7vw, 7vh), 6rem);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -513,8 +515,8 @@
 @media (max-width: 860px) {
   .content {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 32vh minmax(0, 1fr) auto;
-    grid-template-rows: 32svh minmax(0, 1fr) auto;
+    grid-template-rows: 22vh minmax(max-content, 1fr) auto;
+    grid-template-rows: 22svh minmax(max-content, 1fr) auto;
     padding-top: var(--header-height-mobile);
   }
 
@@ -537,9 +539,9 @@
   }
 
   .sun {
-    width: 24vh;
-    height: 24vh;
-    margin: -12vh 0 0 -12vh;
+    width: 20vh;
+    height: 20vh;
+    margin: -10vh 0 0 -10vh;
   }
 
   .plate {
@@ -552,6 +554,35 @@
 
   .num {
     padding-top: 0.6em;
+  }
+}
+
+/* ---- short laptop screens: tighter product rows, so the whole menu fits without scrolling ---- */
+@media (min-width: 861px) and (max-height: 800px) {
+  .main {
+    gap: clamp(14px, 2.4vh, 24px);
+  }
+
+  .product {
+    min-height: 44px;
+    padding: 4px 0;
+  }
+}
+
+/* ---- short phones: the engraving gives its band to the links ---- */
+@media (max-width: 860px) and (max-height: 720px) {
+  /* (the engraving's own overflow: hidden, from the phones' rules, clips it away) */
+  .content {
+    grid-template-rows: 0 minmax(max-content, 1fr) auto;
+  }
+
+  .main {
+    gap: 18px;
+  }
+
+  .product {
+    min-height: 44px;
+    padding: 4px 0;
   }
 }
 
@@ -612,7 +643,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
-  margin: 1.5rem 0 0;
+  margin: 0;
   font-family: var(--font-sans);
   font-size: 0.875rem;
 }

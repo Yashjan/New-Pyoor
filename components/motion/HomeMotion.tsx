@@ -101,9 +101,9 @@ export function HomeMotion() {
         const hero = document.querySelector<HTMLElement>('[data-hero]');
         if (hero) {
           const sel = (s: string) => hero.querySelector(s);
-          const copy = hero.querySelectorAll(
-            '[data-hero-copy], [data-label-cta], [data-turn-hint], [data-jar-ring]',
-          );
+          const copy = hero.querySelectorAll('[data-hero-copy]');
+          // beside the jar: gone before the camera's move in brings the jar over them
+          const side = hero.querySelectorAll('[data-label-cta], [data-turn-hint], [data-jar-ring]');
           const onset = () => pourStore.shape()?.onset ?? 0.453;
           const build = () => {
             const tl = gsap.timeline({ paused: true });
@@ -116,8 +116,9 @@ export function HomeMotion() {
                 0,
               )
               .to(sel('[data-backdrop]'), { autoAlpha: 0, duration: 0.06, ease: 'none' }, 0.08)
-              // the headline leaves as the camera moves in on the cap
-              .to(copy, { autoAlpha: 0, y: -40, duration: 0.04, ease: 'power2.in' }, 0.07)
+              // the jar's side labels leave first; then the headline, as the camera moves in
+              .to(side, { autoAlpha: 0, duration: 0.025, ease: 'power1.in' }, 0.015)
+              .to(copy, { autoAlpha: 0, y: -40, duration: 0.03, ease: 'power2.in' }, 0.065)
               // shot 2
               .fromTo(
                 sel('[data-beat="1"]'),
